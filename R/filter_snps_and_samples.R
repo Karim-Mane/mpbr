@@ -110,7 +110,14 @@ filter <- function(snpdata,
     include_het = FALSE,
     genotype = "GT"
   )
+  # some SNPs might have only mixed genotypes, in which case the resulting MAF
+  # value is NaN. MAF will be set at 0 for these SNPs
   x <- snpdata[["details"]]
+  if (any(is.nan(x[["MAF"]]))) {
+    idx <- which(is.nan(x[["MAF"]]))
+    x[["MAF"]][idx] <- 0
+  }
+  # perform the filtration based on the MAF cut-off
   idx <- x[["MAF"]] >= maf_cutoff
   if (sum(idx) < nrow(x)) {
     x <- x[idx, ]
