@@ -69,7 +69,7 @@ remove_snps <- function(snpdata, coordinates = NULL,
 remove_chrom_from_snpdata <- function(snpdata, chrom) {
   if (!all(chrom %in% snpdata[["details"]][["Chrom"]])) {
     cli::cli_abort(c(
-      i = "Specified {qty(chrom)} chromosome name{?s} not found in the input \\\
+      i = "Specified {cli::qty(chrom)} chromosome name{?s} not found in the input \\\
       {.cls SNPdata} object.",
       x = "Chromosome name must be one of: \\\
       {.val {toString(unique(snpdata[[\"details\"]][[\"Chrom\"]]))}}."
