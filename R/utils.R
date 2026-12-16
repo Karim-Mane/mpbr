@@ -114,3 +114,97 @@ check_genotype_matrix <- function(snpdata, genotype) {
   }
   invisible(TRUE)
 }
+
+
+#' Find intersect between multiple character vectors
+#'
+#' @param ... Two more character vectors provided independently or as elements
+#'    of a list 
+#'
+#' @returns A character vector with the intersect between the specified elements
+#' @export
+#'
+#' @examples
+#' resistant_genes <- c("MDR1", "CRT", "K13", "DHFR")
+#' geneset1 <- c("MDR1", "CRT", "DHPS")
+#' geneset2 <- c("CRT", "K13", "MDR1")
+#' find_multi_intersect(resistant_genes, geneset1, geneset2)
+find_multi_intersect <- function(...) {
+  Reduce(intersect, list(...))
+}
+
+
+#' Classify SNPs based on its functional annotation provided by annotation
+#' programs such as snpEff.
+#'
+#' @param x A character with the functional annotation for the given SNP
+#'
+#' @returns A character with the class assigned to the specific SNP. Possible
+#'    values are: `unannotated`, `missense_variant`, `other_coding`,
+#'    `synonymous_variant`, `splice`, `intron_variant`, `UTR`, `regulatory`,
+#'    `noncoding_transcript`
+#' @export
+#'
+#' @examples
+#' snp_class <- classify_snp(
+#'   x = "upstream_gene_variant,downstream_gene_variant"
+#' )
+classify_snp <- function(x) {
+  
+  if (is.na(x) || x == "") return("unannotated")
+  
+  effects <- unlist(strsplit(x, "[,&]"))
+  effects <- trimws(effects)
+  
+  if ("missense_variant" %in% effects) {
+    return("missense")
+  }
+  
+  if (any(effects %in% c(
+    "stop_gained", "stop_lost",
+    "start_lost", "frameshift_variant",
+    "inframe_insertion", "inframe_deletion"
+  ))) {
+    return("other_coding")
+  }
+  
+  if ("synonymous_variant" %in% effects) {
+    return("synonymous")
+  }
+  
+  if (any(grepl("splice", effects))) {
+    return("splice")
+  }
+  
+  if ("intron_variant" %in% effects) {
+    return("intronic")
+  }
+  
+  if (any(effects %in% c(
+    "5_prime_UTR_variant",
+    "3_prime_UTR_variant"
+  ))) {
+    return("UTR")
+  }
+  
+  if (any(effects %in% c(
+    "upstream_gene_variant",
+    "downstream_gene_variant"
+  ))) {
+    return("regulatory")
+  }
+  
+  if ("non_coding_transcript_exon_variant" %in% effects) {
+    return("noncoding_transcript")
+  }
+  
+  if ("intergenic_region" %in% effects) {
+    return("intergenic")
+  }
+  
+  if ("stop_retained_variant" %in% effects) {
+    return("stop_retained")
+  }
+  
+  return("other")
+}
