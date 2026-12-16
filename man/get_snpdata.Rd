@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_snpdata.R
 \name{get_snpdata}
 \alias{get_snpdata}
-\title{Create A \code{SNPdata} object}
+\title{Create A \if{html}{\out{<SNPdata>}} object}
 \usage{
 get_snpdata(vcf_file, meta_file, output_dir, gaf, gff, num_threads = 4L)
 }
@@ -40,7 +40,7 @@ generated.
 }
 \description{
 The function generates the input object type require to use functions in
-the {mpbr} package.
+the \code{{mpbr}} package.
 }
 \examples{
 \dontrun{
