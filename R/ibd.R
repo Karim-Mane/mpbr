@@ -40,17 +40,18 @@
 create_ibd_genotype_file <- function(snpdata, genotype = "GT",
                                      exclude = NULL, output_dir = NULL,
                                      group_col_name) {
-  checkmate::assert_data_frame(exclude, min.rows = 1, ncols = 1,
-                               null.ok = TRUE)
-  checkmate::check_names(exclude, identical.to = c("chrom", "start", "end"))
+  checkmate::assert_character(exclude, null.ok = TRUE, len = 1)
   checkmate::assert_character(output_dir, len = 1, null.ok = TRUE)
   checkmate::assert_character(group_col_name, len = 1, null.ok = FALSE,
                               any.missing = FALSE)
   genotype <- match.arg(genotype, choices = c("GT", "Phased"))
   
   # remove regions specified in exclude
-  if (file.exists(exclude)) {
+  if (!is.null(exclude) && file.exists(exclude)) {
     excluded_regions <- data.table::fread(exclude)
+    checkmate::check_names(
+      excluded_regions, identical.to = c("chrom", "start", "end")
+    )
     snpdata <- mpbr::remove_region_from_snpdata(
       snpdata = snpdata,
       chrom = excluded_regions[["chrom"]],
