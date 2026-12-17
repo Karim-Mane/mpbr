@@ -64,13 +64,12 @@ create_ibd_genotype_file <- function(snpdata, genotype = "GT",
   if (is.null(output_dir)) {
     output_dir <- file.path(tempdir(), "ibd_input_files")
   }
-  dir.create(output_dir)
+  suppressWarnings(dir.create(output_dir))
   
   # extract relevant data from the snpdata object
   meta <- snpdata[["meta"]]
   genotype <- snpdata[[genotype]]
   details <- snpdata[["details"]]
-  genotype <- data.frame(t(genotype))
   rownames(genotype) <- NULL
   
   # extract populations from the meta table
@@ -79,9 +78,9 @@ create_ibd_genotype_file <- function(snpdata, genotype = "GT",
   # construct IBD input files per population
   for (pop in pops) {
     target <- meta[meta[[group_col_name]] == pop, ][["sample"]]
-    idx <- match(target, names(genotype))
+    idx <- match(target, colnames(genotype))
     L <- list(
-      X = subset(genotype, select = idx),
+      X = genotype[, idx],
       chroms = details[["Chrom"]],
       pos = details[["Pos"]],
       samps = target
