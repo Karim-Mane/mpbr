@@ -24,6 +24,8 @@ population. IBS represents the number of SNP positions where two sample are
 similar.
 }
 \examples{
-snpdata <- calculate_ibs(snpdata, genotype = "GT")
+\dontrun{
+  snpdata <- calculate_ibs(snpdata, genotype = "GT")
+}
 
 }

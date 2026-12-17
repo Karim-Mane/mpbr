@@ -10,7 +10,9 @@
 #'    dissimilarity matrix i.e. 1-IBS.
 #'
 #' @examples
-#' snpdata <- calculate_ibs(snpdata, genotype = "GT")
+#' \dontrun{
+#'   snpdata <- calculate_ibs(snpdata, genotype = "GT")
+#' }
 #'
 #' @export
 calculate_ibs <- function(snpdata, genotype = "GT") {
