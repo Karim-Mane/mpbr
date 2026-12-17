@@ -7,12 +7,7 @@
 check_genotype_matrix(snpdata, genotype)
 }
 \arguments{
-\item{snpdata}{a \code{SNPdata} object}
-
-\item{genotype}{The name of the genotype matrix from which the mixed
-genotypes will be phased. This can be either the raw genotype matrix
-(\code{GT}) or the imputed genotype matrix (\code{Imputed}) or any name given to
-the target genotype matrix.}
+\item{snpdata}{The input \if{html}{\out{<SNPdata>}} object}
 }
 \value{
 Invisibly returns TRUE if the specified genotype matrix is part of

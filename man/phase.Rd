@@ -4,84 +4,65 @@
 \alias{phase}
 \title{Phase mixed genotypes}
 \usage{
-phase(
-  snpdata,
-  genotype = "GT",
-  heterozygous = FALSE,
-  min_ad = 2,
-  ratio = 0.1,
-  ncores = 4,
-  phase_equal_ad = "bernoulli"
-)
+phase(snpdata, vcf_file, binomial = TRUE, niterations = 100, nthreads = 4)
 }
 \arguments{
-\item{snpdata}{a \code{SNPdata} object}
+\item{snpdata}{The input \if{html}{\out{<SNPdata>}} object}
 
-\item{genotype}{The name of the genotype matrix from which the mixed
-genotypes will be phased. This can be either the raw genotype matrix
-(\code{GT}) or the imputed genotype matrix (\code{Imputed}) or any name given to
-the target genotype matrix.}
+\item{vcf_file}{A character with the path to the VCF file used to generate
+the input \if{html}{\out{<SNPdata>}} object.}
 
-\item{heterozygous}{A logical that is used to determine whether keep \code{true}
-heterozygous sites (recode them as \code{2}) or not. Default is \code{FALSE}. A site
-is considered as a true heterozygous when the following two conditions are
-met:
-\enumerate{
-\item condition 1: the \code{ratio} in allelic depth > the specified ratio
-cut-off.
-\item condition2: the \code{min_ad} >= the specified minimum allelic depth i.e.
-(ratio > 0.1 & min_ad >= 2 by default).
-}}
+\item{binomial}{A logical used to determine whether to perform binomial-based
+phasing after major call phasing or not. Default is \code{TRUE}. Set this to
+\code{FALSE} to keep mixed genotypes that do not meet the major call criteria.}
 
-\item{min_ad}{An integer that represents one of the criteria described below.
-The number of reads supporting the reference or alternative alleles must
-be greater than or equal to this cut-off. Default is \code{2}.}
+\item{niterations}{A numeric with number of phasing iterations. Default is
+100.}
 
-\item{ncores}{A numeric that represents the number of cores to be used during
-the phasing process. Default is 4.}
-
-\item{phase_equal_ad}{A character with the name of the phasing approach
-used when the allelic depths of the two alleles are equal. The possible
-values are:
-\enumerate{
-\item bernoulli: the mixed allele is recoded into \code{0} or \code{1} based on a
-Bernoulli simulation with a parameter equal to the minor allele
-frequency of the SNPs on which the site is found.
-\item minor_allele: the mixed allele is transformed into the least
-represented allele (i.e. the allele with the minor frequency in the
-population).
-}}
-
-\item{ration}{A float that represents one of the criteria described below.
-The ratio between the number of reads supporting the two alleles must be
-greater than or equal to this cut-off. Default is \code{0.1}.}
+\item{nthreads}{A numeric with the number of threads to use.}
 }
 \value{
-a \code{SNPdata} object with an additional table named as \strong{Phased} that
-contains the phased genotype data.
+The input \if{html}{\out{<SNPdata>}} object augmented with an additional table named
+as "Phased" containing the phased genotypes.
 }
 \description{
-Mixed genotype phasing is performed based on the number of reads supporting
-each allele at a heterozygous site (allelic depth). A mixed allele will be
-recoded into either \code{0} or \code{1} depending on which one has a highest allelic
-depth or into \code{2} when \code{heterozygous} is set to \code{TRUE} i.e. to consider
-mixed alleles as a third allele.
+Performs mixed genotypes phasing based on the number of reads supporting the
+reference and alternative alleles (allelic depth i.e. \code{FORMAT/AD} column of
+the VCF file) at each heterozygous site.
+}
+\details{
+At each heterozygous call, phasing is performed in the following
+order:
+\enumerate{
+\item based on major call: when the sum of reads supporting both alleles
+is > 5 and the number of reads supporting one allele is twice the
+other, the mixed genotype is replaced with the allele that has the
+major call.
+\item based on a binomial distribution: for a heterozygous call where
+the sum of reads supporting both alleles is > 5, but none of the
+allele has is supported by a number of reads twice greater that the
+other, it's phased using a binomial distribution which parameter is
+the minor allele frequency calculated from the allelic depths.
+For a heterozygous call where the sum of reads supporting both
+alleles is < 5, it's phased using a binomial distribution which
+parameter is the initial minor allele frequency of the corresponding
+SNPs position.
+Mixed calls with missing allelic depth values are set to \code{NA}.
+}
+This binomial-based assignment might end up increasing the frequency of
+either the reference or alternative allele. To minimise on this effect, the
+phasing process is performed across multiple iterations (\code{100} by default),
+and the correlation coefficients between the minor allele frequency (MAF)
+before and after each phasing iteration is calculated. At the end, the
+genotype file generated from the iteration with the highest correlation is
+kept for the downstream analyses.
 }
 \examples{
-# get SNPdata object
-snpdata <- get_snpdata(
-  vcf_file = system.file("extdata", "Input_Data.vcf.gz", package = "mpbr"),
-  meta_file = system.file("extdata", "SampleMetadata.RDS", package = "mpbr"),
-  output_dir = tempdir()
-)
-
-# perform mixed genotypes phasing
-snpdata <- phase(
-  snpdata = snpdata,
-  genotype = "GT",
-  heterozygous = FALSE, # recode all mixed alleles as 0 or 1
-  ncores = 4,
-  phase_equal_ad = "bernoulli"
-)
- 
+  snpdata <- phase(
+    snpdata,
+    vcf_file = system.file("extdata", "test_data.vcf.gz", package = "mpbr"),
+    binomial = TRUE,
+    niterations = 100,
+    nthreads = 4
+  )
 }
