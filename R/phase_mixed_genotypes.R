@@ -199,7 +199,7 @@ phase <- function(snpdata, vcf_file,
                             any.missing = FALSE, null.ok = FALSE)
   
   # extract the allelic depths
-  cli::cli_progress_message("Extracting allelic depths from VCF file...")
+  cli::cli_progress_step("Extracting allelic depths from VCF file...")
   ad <- mpbr::extract_genotype(
     vcf_data = data.table::fread(
       file = vcf_file,
@@ -213,7 +213,7 @@ phase <- function(snpdata, vcf_file,
   )
   
   # perform phasing based on major call
-  cli::cli_progress_message("Performing major call phasing...")
+  cli::cli_progress_step("Performing major call phasing...")
   genotype <- snpdata[["GT"]]
   cli::cli_progress_bar(total = nrow(genotype), clear = TRUE)
   for (j in seq_len(nrow(genotype))) {
@@ -231,7 +231,7 @@ phase <- function(snpdata, vcf_file,
   }
   
   # phase remaining mixed genotypes based on a Bernoulli distribution
-  cli::cli_progress_message(
+  cli::cli_progress_step(
     "Phasing remaining mixed genotypes based on Bernoulli distribution..."
   )
   # get the initial MAF
@@ -270,7 +270,9 @@ phase <- function(snpdata, vcf_file,
   cli::cli_progress_done("Phasing was performed successfully")
   
   idx <- which(correlations == max(correlations,na.rm = TRUE))
-  snpdata[["Phased"]] <- readRDS(file.path(tmp_folder, "sim", idx[1], ".RDS"))
+  snpdata[["Phased"]] <- readRDS(
+    file.path(tmp_folder, paste0("sim", idx[1], ".RDS"))
+  )
   
   unlink(tmp_folder, recursive = TRUE)
   return(snpdata)
